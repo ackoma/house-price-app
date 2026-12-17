@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>California House Price Estimator</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 600px; margin: 40px auto; padding: 20px; background: #f4f6f9; }
+        .card { background: #fff; padding: 24px; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); }
+        h2 { margin-top: 0; color: #333; }
+        label { display: block; margin-top: 12px; font-weight: bold; font-size: 14px; }
+        input { width: 100%; padding: 8px; margin-top: 4px; box-sizing: border-box; border: 1px solid #ccc; border-radius: 4px; }
+        button { margin-top: 20px; width: 100%; padding: 10px; background: #007bff; color: #fff; border: none; border-radius: 4px; font-size: 16px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        #result { margin-top: 20px; font-size: 18px; font-weight: bold; color: #28a745; text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>California House Price Estimator</h2>
+        <form id="predictForm">
+            <label>Median Income ($10k units): <input type="number" step="any" id="med_inc" value="8.3252" required></label>
+            <label>House Age (years): <input type="number" step="any" id="house_age" value="41.0" required></label>
+            <label>Average Rooms: <input type="number" step="any" id="ave_rooms" value="6.9841" required></label>
+            <label>Average Bedrooms: <input type="number" step="any" id="ave_bedrms" value="1.0238" required></label>
+            <label>Population: <input type="number" step="any" id="population" value="322.0" required></label>
+            <label>Average Occupancy: <input type="number" step="any" id="ave_occup" value="2.5556" required></label>
+            <label>Latitude: <input type="number" step="any" id="latitude" value="37.88" required></label>
+            <label>Longitude: <input type="number" step="any" id="longitude" value="-122.23" required></label>
+            <button type="submit">Estimate Value</button>
+        </form>
+        <div id="result"></div>
+    </div>
+
+    <script>
+        document.getElementById("predictForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const payload = {
+                med_inc: parseFloat(document.getElementById("med_inc").value),
+                house_age: parseFloat(document.getElementById("house_age").value),
+                ave_rooms: parseFloat(document.getElementById("ave_rooms").value),
+                ave_bedrms: parseFloat(document.getElementById("ave_bedrms").value),
+                population: parseFloat(document.getElementById("population").value),
+                ave_occup: parseFloat(document.getElementById("ave_occup").value),
+                latitude: parseFloat(document.getElementById("latitude").value),
+                longitude: parseFloat(document.getElementById("longitude").value)
+            };
+            const res = await fetch("/predict", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            const resultDiv = document.getElementById("result");
+            if (res.ok) {
+                resultDiv.style.color = "#28a745";
+                resultDiv.textContent = "Estimated Value: $" + data.predicted_house_price_usd.toLocaleString();
+            } else {
+                resultDiv.style.color = "#dc3545";
+                resultDiv.textContent = "Error: " + JSON.stringify(data.detail);
+            }
+        });
+    </script>
+</body>
+</html>
